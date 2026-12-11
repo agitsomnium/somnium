@@ -63,6 +63,21 @@ jobs:
         env:
           SITE_BASE_PATH: ''  # somniumagit.com 은 주소 맨 앞(/)에서 열린다
         run: python3 scripts/build.py --data data/live
+      - name: 이사회 자료 진입 화면 빌드
+        uses: actions/checkout@v4
+        with:
+          ref: 1f1d15e
+          path: classroom-source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 이사회 자료 진입 화면 넣기
+        run: |
+          npm ci --prefix classroom-source/supabase/web
+          npm --prefix classroom-source/supabase/web run build:all
+          curl --fail --silent --show-error --retry 3 https://somnium-classroom.pages.dev/runtime-config.json -o "$RUNNER_TEMP/classroom-config.json"
+          python3 classroom-source/supabase/web/build_static.py --config "$RUNNER_TEMP/classroom-config.json" --out dist/board --guide public --profile minimal --public
+          python3 scripts/prefix_board_portal.py dist/board
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
