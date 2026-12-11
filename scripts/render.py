@@ -76,7 +76,7 @@ def shell(title, body, base='', theme='b', preview=False):
 <header class="site-header">
 <div class="header-inner">
 <a class="logo" href="{base}/"><img src="{base}/assets/somnium_wordmark_on_paper.svg" alt="솜니움" width="874" height="560"><span>솜니움<br>기독교정치사회연구소</span></a>
-<div class="header-actions"><div class="classroom-entry" aria-label="강의실 바로가기"><a href="https://somnium-classroom.pages.dev/guide/">후원회원 강의실</a><a href="https://somnium-classroom.pages.dev/?entry=login#entry">로그인</a></div><nav class="site-nav" aria-label="주요 메뉴">{navhtml}<a href="{base}/board/#board-panel">이사회 자료</a></nav>
+<div class="header-actions"><div class="classroom-entry" aria-label="강의실 바로가기"><a href="https://somnium-classroom.pages.dev/guide/">후원회원 강의실</a><a href="https://somnium-classroom.pages.dev/?entry=login#entry">로그인</a></div><nav class="site-nav" aria-label="주요 메뉴">{navhtml}<a href="https://somniumagit.com/board/#board-panel">이사회 자료</a></nav>
 </div>
 </div>
 </header>
@@ -95,7 +95,7 @@ def shell(title, body, base='', theme='b', preview=False):
 <a href="{base}/participate/">참여·후원</a>
 <a href="https://somnium-classroom.pages.dev/?entry=login#entry">강의실 로그인</a>
 <a href="https://somnium-classroom.pages.dev/#accounting-panel">회계 보고(이사·간사 전용)</a>
-<a href="{base}/board/#board-panel">이사회 자료</a>
+<a href="https://somniumagit.com/board/#board-panel">이사회 자료</a>
 <a href="mailto:agit_somnium@naver.com">agit_somnium@naver.com</a>
 {footer_social()}
 </div>
