@@ -5,6 +5,15 @@ export function accounting(db,{access,rpc,notice}) {
   let signature='',readerId=null,readerReport=null,readerBody='';
   function closeViewer(){readerId=null;readerReport=null;readerBody='';const dialog=$('report-reader');if(dialog){dialog.close();$('report-frame').removeAttribute('src');$('report-frame').removeAttribute('srcdoc');}}
   $('report-close').onclick=closeViewer;
+  const frame=$('report-frame');
+  const sandbox=frame.getAttribute('sandbox');
+  function openBoard(body,title){
+    closeViewer();
+    frame.setAttribute('sandbox','');
+    $('report-reader-title').textContent=title;
+    frame.srcdoc=body;
+    $('report-reader').showModal();
+  }
   // The activity paper runs in a sandboxed frame; only an administrator's parent page may store an edited edition.
   const frameWindow=()=>$('report-frame').contentWindow;
   $('report-frame').addEventListener('load',()=>{if(readerId&&access().admin&&isActivityPaper(readerBody))frameWindow().postMessage({type:'somnium-edit-enable'},'*');});
@@ -46,7 +55,7 @@ export function accounting(db,{access,rpc,notice}) {
         const offered=await downloadReport(report,{
           access,list:()=>rpc('reports'),
           download:async path=>{const {data,error}=await db.storage.from('somnium-accounting').download(path,{}, {cache:'no-store'});if(error)throw Error('보고서를 받지 못했습니다. 로그인 상태를 확인해 주세요.');return data;},
-          offer:async(blob,filename)=>{if(filename.endsWith('.html')){const start={...access()},body=await blob.text(),end=access();if(!end.canReadReports||start.userId!==end.userId||start.epoch!==end.epoch)return false;closeViewer();readerId=report.id;readerReport=report;readerBody=body;$('report-reader-title').textContent=report.title;$('report-frame').srcdoc=body;$('report-reader').showModal();return;}const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);},
+          offer:async(blob,filename)=>{if(filename.endsWith('.html')){const start={...access()},body=await blob.text(),end=access();if(!end.canReadReports||start.userId!==end.userId||start.epoch!==end.epoch)return false;closeViewer();readerId=report.id;readerReport=report;readerBody=body;frame.setAttribute('sandbox',sandbox);$('report-reader-title').textContent=report.title;$('report-frame').srcdoc=body;$('report-reader').showModal();return;}const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);},
         });notice(offered?(report.filename.endsWith('.html')?'보고서를 열었습니다.':'보고서 내려받기를 시작했습니다.'):'이용 상태가 바뀌어 내려받기를 중단했습니다.');
       });
       if(now.admin){
@@ -69,5 +78,5 @@ export function accounting(db,{access,rpc,notice}) {
       form.reset();await load();notice(f.get('published')==='on'?'보고서를 저장했습니다. 관리자와 이사·간사만 볼 수 있습니다.':'보고서를 임시 저장했습니다. 관리자만 볼 수 있습니다.');
     });
   };
-  return {load,clear};
+  return {load,clear,openBoard};
 }

@@ -1,6 +1,7 @@
 const openSeries = new Set();
 import {seriesGroups} from './series.js';
 import { accounting } from "./accounting.js";
+import { board } from "./board.js";
 import { mergeCatalog, localCover } from "./publicCatalog.js";
 import { passwordAuth, authMessage } from "./passwordAuth.js";
 import { entryMode } from "./entryMode.js";
@@ -12,6 +13,7 @@ import { catalogPlan } from "./catalogView.js";
 const openMaterials = new Set();
 let catalogSig = "";
 let requestedLessonShown = false;
+let boardReturnShown = false;
 const $ = (id) => document.getElementById(id);
 const config = await fetch("/runtime-config.json", { cache: "no-store" }).then((r) => {
   if (!r.ok) throw new Error("설정을 읽지 못했습니다.");
@@ -22,6 +24,10 @@ const credentials = passwordAuth(db.auth);
 let settingPassword = sessionStorage.getItem("somnium-password-pending") === "yes";
 let me = null, user = null, lessons = [], signup = false, targetEmail = "", lastSend = 0, activeLesson = "", refreshGeneration = 0, privateEpoch = 0, managedLessons = [];
 const reportUI = accounting(db, {access:()=>({userId:user?.id,epoch:privateEpoch,member:!!me && !me.suspended,canReadReports:!!me?.can_read_reports,admin:!!me?.admin}),rpc,notice});
+const boardUI = board({
+  access:()=>({userId:user?.id,epoch:privateEpoch,canReadReports:!!me?.can_read_reports,admin:!!me?.admin}),
+  rpc,reader:reportUI.openBoard,
+});
 const stateNames = { not_requested: "일반회원 · 후원 확인 전", pending: "후원 신청 접수 · 관리자 승인 대기", qualified: "후원회원 · 강의 이용 가능", held: "후원 확인 보류", withdrawn: "일반회원 · 후원 자격 종료" };
 function notice(t) {
   $("notice").textContent = t;
@@ -67,6 +73,7 @@ async function rpc(name, args = {}) {
 }
 function clearPrivate() {
   reportUI.clear();
+  boardUI.clear();
   show("role-request", false);
   privateEpoch++;
   openMaterials.clear();
@@ -570,7 +577,7 @@ async function refresh() {
     await loadCatalog(generation);
     return;
   }
-  if (user?.id !== data.user.id) privateEpoch++;
+  if (user?.id !== data.user.id) clearPrivate();
   user = data.user;
   if (settingPassword) {
     clearPrivate();
@@ -606,8 +613,12 @@ async function refresh() {
     $("supporter-guide").textContent = me.supporter_state === "pending" ? "후원 신청이 접수되어 운영자 승인을 기다리고 있습니다. 승인 후 상태를 새로고침해 주세요." : "한빛누리에서 월 1만 원 이상 정기후원을 신청하셨다면 ‘후원 신청했어요’를 눌러 주세요. 운영자가 확인·승인하면 강의실이 열립니다.";
     show("withdraw-box", !me.admin);
     renderRoleRequest();
-    await reportUI.load();
+    await Promise.all([reportUI.load(),boardUI.load()]);
     if (generation !== refreshGeneration) return;
+    if (!boardReturnShown && new URLSearchParams(window.location.search).get("next") === "board") {
+      boardReturnShown = true;
+      $("board-panel").scrollIntoView({block:"start"});
+    }
     const allowed = me.can_learn ? await rpc("catalog") : [];
     await loadCatalog(generation, allowed);
     if (generation !== refreshGeneration) return;
@@ -767,5 +778,5 @@ else if (window.location.hash === "#entry" && !$("entry").hidden) $("entry").scr
 else if (window.location.hash === "#catalog-panel" && !new URLSearchParams(window.location.search).has("lesson") && !$("catalog-panel").hidden) $("catalog-panel").scrollIntoView({block:"start"});
 else if (["#members-admin", "#admin-panel"].includes(window.location.hash) && me?.admin) document.getElementById(window.location.hash.slice(1))?.scrollIntoView({block:"start"});
 
-if (window.location.hash === "#accounting-panel") $("accounting-panel").scrollIntoView({block:"start"});
+if (["#accounting-panel","#board-panel"].includes(window.location.hash)) $(window.location.hash.slice(1)).scrollIntoView({block:"start"});
 if (window.location.hash === "#report-upload" && me?.admin) $("report-upload").scrollIntoView({block:"start"});

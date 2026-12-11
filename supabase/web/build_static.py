@@ -19,7 +19,7 @@ FILES = {
     'assets/SomniumDisplay.woff2': REPO / 'assets/SomniumDisplay.woff2',
     'SomniumDisplay.woff2': REPO / 'assets/SomniumDisplay.woff2',  # brand.css / site.css resolve ./SomniumDisplay.woff2 from the site root
 }
-CSP = ("default-src 'none'; " + paper_csp() + "; img-src 'self' https://i.ytimg.com; font-src 'self'; "
+CSP = ("default-src 'none'; " + paper_csp() + "; img-src 'self' data: https://i.ytimg.com; font-src 'self'; "
        "connect-src 'self' https://jdfrottxrdhglxtqvtyx.supabase.co; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; "
        "base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 HEADERS = f"""/*

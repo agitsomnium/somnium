@@ -20,4 +20,8 @@ def paper_csp():
         if len(scripts) != 1 or len(styles) != 1:
             raise ValueError('one inline script and one style expected: ' + name)
         code.append("'sha256-" + digest(scripts[0]) + "'"); css.append("'sha256-" + digest(styles[0]) + "'")
+    board_hash = Path(__file__).with_name('boardReportStyle.sha256').read_text().strip()
+    if not re.fullmatch(r'[A-Za-z0-9+/]{43}=', board_hash):
+        raise ValueError('Invalid board report style hash')
+    css.append("'sha256-" + board_hash + "'")
     return "script-src 'self' " + ' '.join(code) + "; style-src 'self' " + ' '.join(css) + "; style-src-attr 'unsafe-inline'"
